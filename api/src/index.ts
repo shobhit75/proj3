@@ -41,15 +41,15 @@ const quality:Role[]=["admin","quality"];
 const dispatch:Role[]=["admin","warehouse","finance"];
 
 supply("get","/dashboard",()=>"/dashboard",ops);
-supply("get","/suppliers",()=>"/suppliers",procurement);
+supply("get","/suppliers",()=>"/suppliers",ops);
 supply("post","/suppliers",()=>"/suppliers",["admin","procurement"]);
 supply("get","/items",()=>"/items",ops);supply("post","/items",()=>"/items",["admin","warehouse","planner"]);
 supply("get","/warehouses",()=>"/warehouses",ops);supply("post","/warehouses",()=>"/warehouses",["admin","warehouse"]);
 supply("get","/inventory",()=>"/inventory",ops);supply("get","/ledger",()=>"/ledger",["admin","warehouse","finance","quality"]);
 supply("get","/purchase-orders",()=>"/purchase-orders",procurement);supply("post","/purchase-orders",()=>"/purchase-orders",["admin","procurement"]);
 supply("post","/receipts",()=>"/receipts",warehouse);
-supply("get","/boms",()=>"/boms",planner);supply("post","/boms",()=>"/boms",planner);
-supply("get","/work-orders",()=>"/work-orders",planner);supply("post","/work-orders",()=>"/work-orders",planner);
+supply("get","/boms",()=>"/boms",ops);supply("post","/boms",()=>"/boms",planner);
+supply("get","/work-orders",()=>"/work-orders",ops);supply("post","/work-orders",()=>"/work-orders",planner);
 supply("get","/batches",()=>"/batches",ops);
 supply("post","/work-orders/:workOrderNo/reserve",r=>"/work-orders/"+encodeURIComponent(r.params.workOrderNo)+"/reserve",planner);
 supply("post","/work-orders/:workOrderNo/release",r=>"/work-orders/"+encodeURIComponent(r.params.workOrderNo)+"/release",planner);
