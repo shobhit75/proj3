@@ -1,6 +1,6 @@
 "use client";
 import {FormEvent,useCallback,useEffect,useState} from "react";
-import {apiRequest} from "../lib/api";
+import {API_BASE,apiRequest} from "../lib/api";
 
 type User={email:string;name:string;role:string};
 type Supplier={code:string;name:string;contact_email:string;lead_time_days:number;status:string};
@@ -86,14 +86,14 @@ export default function Home(){
  async function runMRP(e:FormEvent){e.preventDefault();if(!token)return;setBusy(true);setMRPResult(null);try{setMRPResult(await apiRequest("/api/planning/mrp",token,{method:"POST",body:mrpInput}));}catch(err){setNotice(err instanceof Error?err.message:"Planning request failed");}finally{setBusy(false);}}
  async function askAI(e:FormEvent){e.preventDefault();if(!token)return;setBusy(true);setAiAnswer("");try{const r=await apiRequest<{answer:string}>("/api/ai/insights",token,{method:"POST",body:JSON.stringify({prompt:aiPrompt})});setAiAnswer(r.answer);}catch(err){setNotice(err instanceof Error?err.message:"AI request failed");}finally{setBusy(false);}}
 
- if(!token)return <main className="login-screen"><form className="login-card" onSubmit={login}><div className="logo">S</div><p className="kicker">MANUFACTURING OPERATIONS PLATFORM</p><h1>SupplySphere</h1><p className="subtle">One operational view from supplier receipt to finished-goods dispatch.</p><label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@company.com"/></label><label>Password<input type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your account password"/></label><button className="primary" disabled={busy}>{busy?"Signing in…":"Sign in"}</button><small>Accounts are provisioned server-side. Shared app keys and database credentials never enter this browser.</small>{notice&&<p className="notice">{notice}</p>}</form></main>;
+ if(!token)return <main className="login-screen"><form className="login-card" onSubmit={login}><div className="logo">S</div><p className="kicker">MANUFACTURING OPERATIONS PLATFORM</p><h1>SupplySphere</h1><p className="subtle">One operational view from supplier receipt to finished-goods dispatch.</p><label>Email<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="name@company.com"/></label><label>Password<input type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Your account password"/></label><button className="primary" disabled={busy||!API_BASE}>{!API_BASE?"Backend not connected":busy?"Signing in…":"Sign in"}</button><small>{API_BASE?"Accounts are provisioned server-side. Shared app keys and database credentials never enter this browser.":"Frontend preview is live. Login and live records will activate once the private shared API is deployed and connected."}</small>{notice&&<p className="notice">{notice}</p>}</form></main>;
 
  return <main className="layout">
   <aside className="sidebar"><div className="brand"><div className="logo mini">S</div><div><b>SupplySphere</b><small>Operations Suite</small></div></div><p className="label">WORKSPACE</p>
    {sections.map(s=><button key={s} className={s===active?"nav active":"nav"} onClick={()=>setActive(s)}><span>{({"Overview":"◫","Suppliers":"◎","Purchasing":"▤","Inventory":"▦","Production":"⚙","Quality":"◇","Dispatch":"↗","Planning":"⌁","AI Insights":"✳"} as Record<string,string>)[s]}</span>{s}</button>)}
    <div className="profile"><div className="avatar">{user?.name.slice(0,1)}</div><div><b>{user?.name}</b><small>{user?.role}</small></div><button onClick={logout}>↪</button></div>
   </aside>
-  <section className="content"><header><div><p className="kicker">SUPPLY CHAIN / OPERATIONS</p><h1>{active}</h1></div><div className="live">● Private shared data path</div></header>
+  <section className="content"><header><div><p className="kicker">SUPPLY CHAIN / OPERATIONS</p><h1>{active}</h1></div><div className="live">{API_BASE?"● API configured":"○ Frontend preview · API pending"}</div></header>
    {notice&&<div className="notice">{notice}<button onClick={()=>setNotice("")}>×</button></div>}
    {active==="Overview"&&<><div className="welcome"><div><h2>Good work, {user?.name.split(" ")[0]}.</h2><p>Current operational picture across suppliers, stock and production.</p></div><button className="secondary" onClick={()=>token&&load(token)}>Refresh ↻</button></div>
     <div className="cards"><article><small>Suppliers</small><strong>{dashboard?.suppliers??"—"}</strong><span>Registered partners</span></article><article><small>Catalog items</small><strong>{dashboard?.items??"—"}</strong><span>Raw and finished SKUs</span></article><article><small>Open work orders</small><strong>{dashboard?.open_work_orders??"—"}</strong><span>Not completed/cancelled</span></article><article className="amber"><small>Quality holds</small><strong>{dashboard?.batches_on_hold??"—"}</strong><span>Held or rejected batches</span></article></div>
