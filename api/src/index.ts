@@ -48,7 +48,9 @@ supply("get","/warehouses",()=>"/warehouses",ops);supply("post","/warehouses",()
 supply("get","/inventory",()=>"/inventory",ops);supply("get","/ledger",()=>"/ledger",["admin","warehouse","finance","quality"]);
 supply("get","/purchase-orders",()=>"/purchase-orders",procurement);supply("post","/purchase-orders",()=>"/purchase-orders",["admin","procurement"]);
 supply("post","/receipts",()=>"/receipts",warehouse);
-supply("post","/boms",()=>"/boms",planner);supply("post","/work-orders",()=>"/work-orders",planner);
+supply("get","/boms",()=>"/boms",planner);supply("post","/boms",()=>"/boms",planner);
+supply("get","/work-orders",()=>"/work-orders",planner);supply("post","/work-orders",()=>"/work-orders",planner);
+supply("get","/batches",()=>"/batches",ops);
 supply("post","/work-orders/:workOrderNo/reserve",r=>"/work-orders/"+encodeURIComponent(r.params.workOrderNo)+"/reserve",planner);
 supply("post","/work-orders/:workOrderNo/release",r=>"/work-orders/"+encodeURIComponent(r.params.workOrderNo)+"/release",planner);
 supply("post","/work-orders/:workOrderNo/complete",r=>"/work-orders/"+encodeURIComponent(r.params.workOrderNo)+"/complete",planner);
