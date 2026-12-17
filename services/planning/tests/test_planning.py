@@ -19,7 +19,7 @@ def test_mrp_bom_explosion_and_net_shortage():
  assert row["suggested_purchase_quantity"]=="10.0"
 
 def test_reports_missing_bom_product():
- r=client.post("/v1/mrp/plan",json={"demand":[{"product_sku":"FG-X","quantity":"2"}],
+ r=client.post("/v1/mrp/plan",headers=HEADERS,json={"demand":[{"product_sku":"FG-X","quantity":"2"}],
  "bom":[{"product_sku":"FG-1","component_sku":"RM-1","quantity_per_unit":"1"}]})
  assert r.status_code==200 and r.json()["unknown_products_without_bom"]==["FG-X"]
 
