@@ -41,8 +41,6 @@ services:
     dockerContext: ./services/planning
     healthCheckPath: /healthz
     envVars:
-      - key: PORT
-        value: "10000"
       - fromGroup: supplysphere-internal
 
   - type: web
