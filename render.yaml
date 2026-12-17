@@ -17,18 +17,17 @@ services:
       - key: NODE_ENV
         value: production
       - key: SECRETS_API_URL
-        value: https://shared-secrets-api.onrender.com
-      - key: SUPPLYSPHERE_APP_KEY
-        sync: false
+        value: https://supplysphere-shared-data.onrender.com
       - key: JWT_SECRET
         generateValue: true
-      - key: SUPPLYSPHERE_USERS_JSON
-        sync: false
+      - key: SUPPLYSPHERE_INITIAL_ADMIN_EMAIL
+        value: admin@supplysphere.example
+      - fromGroup: supplysphere-app-credentials
       - key: PLANNING_API_URL
         value: https://supplysphere-planning.onrender.com
       - fromGroup: supplysphere-internal
       - key: CORS_ORIGIN
-        value: https://supplysphere-web.onrender.com
+        value: https://supplysphere-web-jzwk.onrender.com
       - key: AI_MODEL
         value: openai/gpt-4o-mini
 
@@ -42,15 +41,3 @@ services:
     healthCheckPath: /healthz
     envVars:
       - fromGroup: supplysphere-internal
-
-  - type: web
-    name: supplysphere-web
-    runtime: docker
-    plan: free
-    region: singapore
-    dockerfilePath: ./web/Dockerfile
-    dockerContext: ./web
-    healthCheckPath: /
-    envVars:
-      - key: NEXT_PUBLIC_API_BASE_URL
-        value: https://supplysphere-api.onrender.com
