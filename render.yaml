@@ -1,0 +1,58 @@
+envVarGroups:
+  - name: supplysphere-internal
+    envVars:
+      - key: PLANNING_SERVICE_KEY
+        generateValue: true
+
+services:
+  - type: web
+    name: supplysphere-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./api/Dockerfile
+    dockerContext: ./api
+    healthCheckPath: /healthz
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SECRETS_API_URL
+        value: https://shared-secrets-api.onrender.com
+      - key: SUPPLYSPHERE_APP_KEY
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: SUPPLYSPHERE_USERS_JSON
+        sync: false
+      - key: PLANNING_API_URL
+        value: https://supplysphere-planning.onrender.com
+      - fromGroup: supplysphere-internal
+      - key: CORS_ORIGIN
+        value: https://supplysphere-web.onrender.com
+      - key: AI_MODEL
+        value: openai/gpt-4o-mini
+
+  - type: web
+    name: supplysphere-planning
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./services/planning/Dockerfile
+    dockerContext: ./services/planning
+    healthCheckPath: /healthz
+    envVars:
+      - key: PORT
+        value: "10000"
+      - fromGroup: supplysphere-internal
+
+  - type: web
+    name: supplysphere-web
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./web/Dockerfile
+    dockerContext: ./web
+    healthCheckPath: /
+    envVars:
+      - key: NEXT_PUBLIC_API_BASE_URL
+        value: https://supplysphere-api.onrender.com
