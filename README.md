@@ -38,6 +38,8 @@ Run npm test from api/, pytest -q from services/planning/, and npm run build fro
 
 ## Deployment
 
+The Next.js frontend is deployed separately on Vercel from the `web/` root. Until the backend URL is configured, it deliberately displays a frontend-preview state and does not send browser requests to localhost. Configure `NEXT_PUBLIC_API_BASE_URL` only after the Express gateway is available. The shared private service in `secrets` remains the system of record for operational domain data.
+
 See docs/deployment.md. The web and API services can be demonstrated separately, but deployment depends on the private shared service being live. The shared service blueprint provisions a private PostgreSQL database; do not deploy it until its monthly cost is explicitly accepted. Never put a database URL in a public service or frontend environment variable.
 
 ## Assessment status
