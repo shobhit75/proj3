@@ -35,11 +35,20 @@ class AnalyticsRequest(BaseModel):
  orders_quantity:Decimal=Field(default=Decimal("0"),ge=0)
  dispatched_quantity:Decimal=Field(default=Decimal("0"),ge=0)
 
+def require_planning_key(supplied: str | None) -> None:
+ expected = os.environ.get("PLANNING_SERVICE_KEY", "")
+ if not expected:
+  raise HTTPException(status_code=503, detail="Planning service authentication is not configured")
+ if not supplied or not hmac.compare_digest(supplied, expected):
+  raise HTTPException(status_code=401, detail="Invalid planning service key")
+
+
 @app.get("/healthz")
 def healthz(): return {"status":"ok","service":"supplysphere-planning"}
 
 @app.post("/v1/mrp/plan")
-def mrp_plan(body:MRPRequest)->dict[str,Any]:
+def mrp_plan(body:MRPRequest, x_planning_key: str | None = Header(default=None, alias="X-Planning-Key"))->dict[str,Any]:
+ require_planning_key(x_planning_key)
  by_product:dict[str,list[Component]]={}
  for line in body.bom: by_product.setdefault(line.product_sku,[]).append(line)
  gross:dict[str,Decimal]={};missing=[]
@@ -61,7 +70,8 @@ def mrp_plan(body:MRPRequest)->dict[str,Any]:
   "unknown_products_without_bom":sorted(set(missing)),"requirements":requirements}
 
 @app.post("/v1/analytics/summary")
-def analytics_summary(body:AnalyticsRequest)->dict[str,Any]:
+def analytics_summary(body:AnalyticsRequest, x_planning_key: str | None = Header(default=None, alias="X-Planning-Key"))->dict[str,Any]:
+ require_planning_key(x_planning_key)
  received=sum(x.received for x in body.supplier_deliveries);on_time=sum(x.on_time for x in body.supplier_deliveries)
  planned=sum((x.planned_quantity for x in body.production),Decimal("0"));good=sum((x.good_quantity for x in body.production),Decimal("0"))
  downtime=sum((x.downtime_hours for x in body.production),Decimal("0"))
