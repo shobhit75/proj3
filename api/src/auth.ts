@@ -8,9 +8,24 @@ export type Role=typeof roles[number];
 export type AuthUser={email:string;name:string;role:Role;supplierCode?:string};
 declare global { namespace Express { interface Request { authUser?:AuthUser; requestId?:string } } }
 const UserRecord=z.object({email:z.string().email(),name:z.string().min(1),role:z.enum(roles),passwordHash:z.string().min(20),supplierCode:z.string().optional()});
+let bootstrapAdmin: z.infer<typeof UserRecord> | null = null;
+
 export function getUsers(){
- try{return z.array(UserRecord).parse(JSON.parse(process.env.SUPPLYSPHERE_USERS_JSON||"[]"));}
- catch{return [];}
+ let users: z.infer<typeof UserRecord>[] = [];
+ try { users = z.array(UserRecord).parse(JSON.parse(process.env.SUPPLYSPHERE_USERS_JSON||"[]")); }
+ catch { users = []; }
+
+ const email=(process.env.SUPPLYSPHERE_INITIAL_ADMIN_EMAIL||"").trim();
+ const password=process.env.SUPPLYSPHERE_INITIAL_ADMIN_PASSWORD||"";
+ if(email && password) {
+  if(!bootstrapAdmin) {
+   bootstrapAdmin=UserRecord.parse({
+    email,name:"SupplySphere Admin",role:"admin",passwordHash:bcrypt.hashSync(password,12)
+   });
+  }
+  return [bootstrapAdmin,...users.filter(u=>u.email.toLowerCase()!==email.toLowerCase())];
+ }
+ return users;
 }
 export async function verifyCredentials(email:string,password:string):Promise<AuthUser|null>{
  const u=getUsers().find(x=>x.email.toLowerCase()===email.toLowerCase());
