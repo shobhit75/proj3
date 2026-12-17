@@ -60,7 +60,7 @@ supply("post","/dispatches",()=>"/dispatches",dispatch);
 
 app.post("/api/planning/mrp",requireAuth,allowRoles(...ops),async(req,res)=>{
  const base=process.env.PLANNING_API_URL;if(!base){res.status(503).json({error:"Planning service is not configured"});return;}
- try{const upstream=await fetch(new URL("/v1/mrp/plan",normalizeServiceUrl(base)),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(req.body),signal:AbortSignal.timeout(10000)});res.status(upstream.status).json(await upstream.json());}
+ try{const upstream=await fetch(new URL("/v1/mrp/plan",normalizeServiceUrl(base)),{method:"POST",headers:{"Content-Type":"application/json","X-Planning-Key":process.env.PLANNING_SERVICE_KEY||""},body:JSON.stringify(req.body),signal:AbortSignal.timeout(10000)});res.status(upstream.status).json(await upstream.json());}
  catch{res.status(502).json({error:"Planning service is unavailable",requestId:req.requestId});}
 });
 app.post("/api/ai/insights",requireAuth,allowRoles(...ops),async(req,res)=>{
