@@ -14,8 +14,8 @@ The PostgreSQL database remains private to the shared service. SupplySphere does
 
 ## Local development
 
-1. Clone shobhit75/secrets, check out work/supplysphere-domain-api, and follow its README.
-2. Copy .env.example to .env. Set SECRETS_API_URL, SUPPLYSPHERE_APP_KEY and a random JWT_SECRET of at least 32 characters.
+1. Clone shobhit75/secrets, use the merged main branch, and follow its README.
+2. Copy .env.example to .env. The local planning key must match in the Express and FastAPI containers. Set SECRETS_API_URL, SUPPLYSPHERE_APP_KEY, PLANNING_SERVICE_KEY and a random JWT_SECRET of at least 32 characters.
 3. Configure SUPPLYSPHERE_USERS_JSON with a JSON array of user records containing email, name, role and bcrypt passwordHash values.
 4. Generate a password hash from api/ with npm run hash-password.
 5. Start the Express API on port 4000, the planning service on port 8100, and the Next.js frontend on port 3000.
