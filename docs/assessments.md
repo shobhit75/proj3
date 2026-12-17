@@ -4,13 +4,13 @@ This document tracks implementation status, not marks. The handbook requires 15 
 
 | # | Assessment objective | Current state |
 |---:|---|---|
-| 01 | Manufacturing frontend | Partial: Next.js overview, supplier, purchasing receipt and inventory screens; full production, quality and dispatch interactions remain. |
+| 01 | Manufacturing frontend | Partial: Next.js workspaces for overview, suppliers, purchasing, inventory, BOM/work orders, quality/traceability, dispatch, MRP and AI insights. End-to-end browser acceptance and accessibility evidence remain. |
 | 02 | Manufacturing backend APIs | Partial: private domain API plus Express auth/RBAC gateway for suppliers, items, warehouses, purchase orders, receipts, inventory, BOM, work orders, reservations, quality, traceability, ledger and dispatch. |
 | 03 | Supply chain database | Partial: tenant-scoped PostgreSQL tables, constraints and indexes; migration discipline and integration tests remain. |
 | 04 | Industrial authorization | Partial: route roles; plant/department boundaries, approval limits and supplier portal scoping remain. |
 | 05 | Python MRP and planning | Foundation: deterministic BOM explosion, net shortages, reorder gap and lead-time suggestions; forecast/capacity planning remain. |
 | 06 | FastAPI operations analytics | Partial: supplier on-time, production yield, order fill rate and downtime from submitted snapshots; database-fed reporting and benchmark remain. |
-| 07 | Production workflow engine | Partial: BOM, atomic material reservation, work-order release/consumption, output batch, quality gate and dispatch validation. |
+| 07 | Production workflow engine | Partial: interactive BOM/work-order creation, reserve/release/complete actions, output batch, batch inspection/traceability and dispatch validation. Concurrent database tests and more complex multi-line/partial workflows remain. |
 | 08 | Supply chain integrations | Not complete: supplier/shipping sandbox, QR/barcode scanning, CSV/EDI validation remain. |
 | 09 | Docker manufacturing stack | Partial: Compose and Dockerfiles for web/API/planning; Redis and durable workers remain. Shared API is separately containerized. |
 | 10 | Git domain governance | Not complete: protected branches, domain ownership, reviewed ledger changes, migration sequencing and release tags remain. |
