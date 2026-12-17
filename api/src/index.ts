@@ -5,7 +5,7 @@ import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import {z} from "zod";
 import {allowRoles,requireAuth,Role,signUser,verifyCredentials} from "./auth";
-import {sharedProxy} from "./proxy";
+import {normalizeServiceUrl,sharedProxy} from "./proxy";
 
 const app=express(),port=Number(process.env.API_PORT||process.env.PORT||4000);
 if(process.env.NODE_ENV==="production"&&(process.env.JWT_SECRET||"").length<32)throw new Error("JWT_SECRET must be at least 32 characters");
@@ -17,7 +17,7 @@ app.use("/api/",rateLimit({windowMs:60000,limit:120,standardHeaders:"draft-7",le
 app.get("/healthz",(_req,res)=>res.json({status:"ok",service:"supplysphere-api"}));
 app.get("/health/ready",async(_req,res)=>{
  if(!process.env.SECRETS_API_URL||!process.env.SUPPLYSPHERE_APP_KEY){res.status(503).json({status:"not_ready",dependency:"shared service configuration missing"});return;}
- try{const r=await fetch(new URL("/health/ready",process.env.SECRETS_API_URL),{signal:AbortSignal.timeout(5000)});if(!r.ok)throw new Error();res.json({status:"ready",sharedDataService:"ok"});}
+ try{const r=await fetch(new URL("/health/ready",normalizeServiceUrl(process.env.SECRETS_API_URL)),{signal:AbortSignal.timeout(5000)});if(!r.ok)throw new Error();res.json({status:"ready",sharedDataService:"ok"});}
  catch{res.status(503).json({status:"not_ready",sharedDataService:"unavailable"});}
 });
 app.post("/api/auth/login",async(req,res)=>{
@@ -60,7 +60,7 @@ supply("post","/dispatches",()=>"/dispatches",dispatch);
 
 app.post("/api/planning/mrp",requireAuth,allowRoles(...ops),async(req,res)=>{
  const base=process.env.PLANNING_API_URL;if(!base){res.status(503).json({error:"Planning service is not configured"});return;}
- try{const upstream=await fetch(new URL("/v1/mrp/plan",base),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(req.body),signal:AbortSignal.timeout(10000)});res.status(upstream.status).json(await upstream.json());}
+ try{const upstream=await fetch(new URL("/v1/mrp/plan",normalizeServiceUrl(base)),{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(req.body),signal:AbortSignal.timeout(10000)});res.status(upstream.status).json(await upstream.json());}
  catch{res.status(502).json({error:"Planning service is unavailable",requestId:req.requestId});}
 });
 app.post("/api/ai/insights",requireAuth,allowRoles(...ops),async(req,res)=>{
@@ -69,9 +69,9 @@ app.post("/api/ai/insights",requireAuth,allowRoles(...ops),async(req,res)=>{
  if(!gateway||!key){res.status(503).json({error:"Central AI gateway is not configured"});return;}
  if(!prompt.success){res.status(400).json({error:"Prompt must contain between 8 and 4000 characters"});return;}
  try{
-  const ctx=await fetch(new URL("/v1/supply/dashboard",process.env.SECRETS_API_URL||""),{headers:{"X-App-Key":key},signal:AbortSignal.timeout(7000)});
+  const ctx=await fetch(new URL("/v1/supply/dashboard",normalizeServiceUrl(process.env.SECRETS_API_URL||"")),{headers:{"X-App-Key":key},signal:AbortSignal.timeout(7000)});
   if(!ctx.ok)throw new Error("context unavailable");const context=await ctx.json();
-  const upstream=await fetch(new URL("/v1/chat/completions",gateway),{
+  const upstream=await fetch(new URL("/v1/chat/completions",normalizeServiceUrl(gateway)),{
    method:"POST",headers:{"Content-Type":"application/json","X-App-Key":key},
    body:JSON.stringify({model:process.env.AI_MODEL||"openai/gpt-4o-mini",messages:[
     {role:"system",content:"You are the SupplySphere operations analyst. Use only supplied synthetic context. State assumptions, distinguish evidence from hypotheses, and never claim to execute transactions."},
